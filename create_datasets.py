@@ -6,7 +6,7 @@ from scipy import stats
 
 def main():
     data = pd.read_csv('coffee.csv')
-    clean_data = data.dropna(subset=['Where do you typically drink coffee? (At a cafe)'])
+    clean_data = data.dropna(subset=['Where do you typically drink coffee?'])
 
     df = clean_data[
         [
@@ -32,37 +32,13 @@ def main():
             'Gender',
             'Education Level',
             'Ethnicity/Race',
-            'Employment Status'
+            'Employment Status',
+            'Number of Children'
         ]
     ]
-    cafe = clean_data[clean_data['Where do you typically drink coffee? (At a cafe)']]
-    non_cafe = clean_data[~(clean_data['Where do you typically drink coffee? (At a cafe)'].astype(bool))]
-
-    ## Does Gender have any impact on whether or not someone visits a cafe?
-
-    gender = clean_data.dropna(subset=['Gender'])
-    ## I want to compare male and female
-    gender = gender[(gender['Gender'] == 'Female')|(gender['Gender'] == 'Male')]
-
-    contingency = pd.crosstab(gender['Gender'], gender['Where do you typically drink coffee? (At a cafe)'])
-    chi2 = stats.chi2_contingency(contingency)
-    ## 0.7286268242031646 meaning there’s no statistically significant relationship between gender and drinking coffee at a cafe in this sample.
-
-    ## What about age?
-
-    age = clean_data.dropna(subset=['What is your age?'])
-    contingency = pd.crosstab(age['What is your age?'], age['Where do you typically drink coffee? (At a cafe)'])
-    chi2 = stats.chi2_contingency(contingency)
-    print(contingency)
-    ## 7.811359411517362e-25 ... the relationship between age and drinking coffee at a cafe is highly significant.
-
-    
-
-
-
-    
-
-
+    df = df[df.notna().sum(axis=1) > 1]
+    df.to_csv('cleaner_coffee.csv')
+    clean_data.to_csv('with_bools.csv')
 
 if __name__ == '__main__':
     main()
