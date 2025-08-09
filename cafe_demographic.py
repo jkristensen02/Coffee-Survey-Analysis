@@ -6,8 +6,6 @@ from scipy import stats
 
 def main():
     clean_data = pd.read_csv('with_bools.csv')
-    cafe = clean_data[clean_data['Where do you typically drink coffee? (At a cafe)']]
-    non_cafe = clean_data[~(clean_data['Where do you typically drink coffee? (At a cafe)'].astype(bool))]
 
     ## Does Gender have any impact on whether or not someone visits a cafe?
 
@@ -74,11 +72,48 @@ def main():
     chi2 = stats.chi2_contingency(contingency)
     ## 0.012769038725708864
 
-    ## What are the motivations between cafee goers and non-cafe goers
-    
+    ## What is the main motivation for cafee-goers and non-cafe-goers
+    clean_data = clean_data.dropna(subset=['Why do you drink coffee? (It tastes good)'])
+    cafe = clean_data[clean_data['Where do you typically drink coffee? (At a cafe)']]
+    non_cafe = clean_data[~(clean_data['Where do you typically drink coffee? (At a cafe)'].astype(bool))]
 
+    taste_cafe = cafe[cafe['Why do you drink coffee? (It tastes good)']].shape[0]
+    taste_non_cafe = non_cafe[non_cafe['Why do you drink coffee? (It tastes good)']].shape[0]
 
+    caffeine_cafe = cafe[cafe['Why do you drink coffee? (I need the caffeine)']].shape[0]
+    caffeine_non_cafe = non_cafe[non_cafe['Why do you drink coffee? (I need the caffeine)']].shape[0]
+
+    ritual_cafe = cafe[cafe['Why do you drink coffee? (I need the ritual)']].shape[0]
+    ritual_non_cafe = non_cafe[non_cafe['Why do you drink coffee? (I need the ritual)']].shape[0]
+
+    bathroom_cafe = cafe[cafe['Why do you drink coffee? (It makes me go to the bathroom)']].shape[0]
+    bathroom_non_cafe = non_cafe[non_cafe['Why do you drink coffee? (It makes me go to the bathroom)']].shape[0]
+
+    reasons = {
+        "Taste": [taste_cafe, taste_non_cafe],
+        "Need caffeine": [caffeine_cafe, caffeine_non_cafe],
+        "Need ritual": [ritual_cafe, ritual_non_cafe],
+        "Bathroom": [bathroom_cafe, bathroom_non_cafe]
+    }
+    ## {'Taste': [1022, 2333], 'Need caffeine': [600, 1421], 'Need ritual': [595, 1327], 'Bathroom': [144, 321]}
+    ## Taste is number one reason, next is needing caffeine
+
+    ## Well, if it's taste that's the greatest motivator for both cafe and non-cafe goers...
     
+    ## What are their preferences?
+
+    ## What is your favorite coffee drink?
+    ## Do you usually add anything to your coffee?
+    ## What kind of dairy do you add?
+    ## Before today's tasting, which of the following best described what kind of coffee you like?
+    ## How strong do you like your coffee?
+    ## What roast level of coffee do you prefer?
+
+    ## maybe do something with ML and predicting what coffee someone might choose based on diff categories
+    ## Are Latte lovers more likely cafe goers (anova)
+
+    ## what price should a cafe offer their coffee to draw in more price-sensitive consumers
+
 
 
 
