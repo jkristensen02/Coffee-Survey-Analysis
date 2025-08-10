@@ -5,14 +5,37 @@ from scipy import stats
 def main():
     clean_data = pd.read_csv('with_bools.csv')
 
+    ## Question: Do you feel like you’re getting good value for your money when you buy coffee at a cafe?
+    ## Input (independent variable): Good Value (Yes/No)
+    ## Output (dependent variable): Cafe-going status (Yes/No)
+    value = clean_data.dropna(subset=['Do you feel like you’re getting good value for your money when you buy coffee at a cafe?']).copy()
+    contingency = pd.crosstab(
+        value['Do you feel like you’re getting good value for your money when you buy coffee at a cafe?'], 
+        value['Where do you typically drink coffee? (At a cafe)']
+        )
+    chi2 = stats.chi2_contingency(contingency)
+    ## p = 1.7869474293024274e-25 -> Obviously cafe goers will feel like they're getting good value for their money when they buy at a cafe or else they wouldn't be a cafe goer.
+    ## 72% of cafe goers believe they are getting good value for their money with cafe coffee
+    ## But here's where it gets interesting, 53% of non-cafe goers also believe they are getting good value for their money with cafe coffee
+    ## So why aren't they cafe goers?
+    ## If cafes could figure out why and capture them... they could increase the amount of cafe goers by at most 225%
+
+    ## Then lets filter out the non-cafe goers who don't feel like they're getting a good valued coffee at cafes and focus on this attainable group and what their demographic is 
+    clean_data = clean_data[~((clean_data['Where do you typically drink coffee? (At a cafe)'] == False)&(clean_data['Do you feel like you’re getting good value for your money when you buy coffee at a cafe?'] == 'No'))]
+    
+    # ------------------------------------------------------------
+
     ## Question: Does Gender influence cafe-going behavior?
     ## Input (independent variable): Gender (Male/Female)
     ## Output (dependent variable): Cafe-going status (Yes/No)
     gender = clean_data.dropna(subset=['Gender']).copy()
     gender = gender[(gender['Gender'] == 'Female') | (gender['Gender'] == 'Male')]
-    contingency = pd.crosstab(gender['Gender'], gender['Where do you typically drink coffee? (At a cafe)'])
+    contingency = pd.crosstab(
+        gender['Gender'], 
+        gender['Where do you typically drink coffee? (At a cafe)']
+        )
     chi2 = stats.chi2_contingency(contingency)
-    ## p ≈ 0.7286 -> No statistically significant relationship in this sample.
+    ## p = 0.781614289613163 -> No statistically significant relationship in this sample.
 
     # ------------------------------------------------------------
 
@@ -30,9 +53,13 @@ def main():
         ">65 years old": "45+"
     }
     age['Age Group'] = age['What is your age?'].map(age_map)
-    contingency = pd.crosstab(age['Age Group'], age['Where do you typically drink coffee? (At a cafe)'])
+    contingency = pd.crosstab(
+        age['Age Group'], 
+        age['Where do you typically drink coffee? (At a cafe)']
+        )
     chi2 = stats.chi2_contingency(contingency)
-    ## p ≈ 2.38e-26 -> Strong relationship; 25–34 group is the largest cafe-going demographic.
+    ## p = 1.342965360761186e-22 -> Strong relationship
+    ## 25–34 group is the largest cafe-going demographic.
 
     # ------------------------------------------------------------
 
@@ -48,10 +75,13 @@ def main():
         "Master's degree": "Doctorate/Master's",
         "Some college or associate's degree": "Less than Bachelor's degree"
     }
-    edu['Edu Group'] = edu['Education Level'].map(edu_map)
-    contingency = pd.crosstab(edu['Edu Group'], edu['Where do you typically drink coffee? (At a cafe)'])
+    edu['Education Level'] = edu['Education Level'].map(edu_map)
+    contingency = pd.crosstab(
+        edu['Education Level'], 
+        edu['Where do you typically drink coffee? (At a cafe)']
+        )
     chi2 = stats.chi2_contingency(contingency)
-    ## p ≈ 0.0237 -> Statistically significant relationship.
+    ## p = 0.20604628926598748 -> Statistically insignificant relationship.
 
     # ------------------------------------------------------------
 
@@ -60,37 +90,43 @@ def main():
     ## Output: Cafe-going status (Yes/No)
     emp = clean_data.dropna(subset=['Employment Status']).copy()
     emp_map = {
-        "Employed full-time": "Employed",
-        "Employed part-time": "Employed",
+        "Employed full-time": "Employed full-time",
+        "Employed part-time": "Employed part-time",
         "Homemaker": "Unemployed",
         "Retired": "Unemployed",
         "Student": "Student",
         "Unemployed": "Unemployed"
     }
-    emp['Emp Group'] = emp['Employment Status'].map(emp_map)
-    contingency = pd.crosstab(emp['Emp Group'], emp['Where do you typically drink coffee? (At a cafe)'])
+    emp['Employment Status'] = emp['Employment Status'].map(emp_map)
+    contingency = pd.crosstab(
+        emp['Employment Status'], 
+        emp['Where do you typically drink coffee? (At a cafe)']
+        )
     chi2 = stats.chi2_contingency(contingency)
-    ## p ≈ 0.000138 -> Significant relationship.
+    ## p = 1.1608059446003046e-05 -> Significant relationship.
+    ## 81% of non-cafe goers are employed full-time
 
     # ------------------------------------------------------------
 
     ## Question: Does Work Arrangement influence cafe-going behavior?
-    ## Input: Work from home / in person
+    ## Input: Work from home / in person / both
     ## Output: Cafe-going status (Yes/No)
     work = clean_data.dropna(subset=['Do you work from home or in person?']).copy()
-    contingency = pd.crosstab(work['Do you work from home or in person?'],
-                            work['Where do you typically drink coffee? (At a cafe)'])
+    contingency = pd.crosstab(
+        work['Do you work from home or in person?'],
+        work['Where do you typically drink coffee? (At a cafe)']
+        )
     chi2 = stats.chi2_contingency(contingency)
-    ## p ≈ 0.0128 -> Significant relationship.
+    ## p = 0.03493691185248752 -> Significant relationship? 
 
     # ------------------------------------------------------------
 
     ## Question: Do motivations for drinking coffee differ between cafe-goers and non-cafe-goers?
     ## Input: Reason category (Taste, Need caffeine, Need ritual, Bathroom)
     ## Output: Cafe-going status (Yes/No)
-    clean_data = clean_data.dropna(subset=['Why do you drink coffee? (It tastes good)'])
-    cafe = clean_data[clean_data['Where do you typically drink coffee? (At a cafe)']]
-    non_cafe = clean_data[~(clean_data['Where do you typically drink coffee? (At a cafe)'].astype(bool))]
+    motivation = clean_data.dropna(subset=['Why do you drink coffee? (It tastes good)']).copy()
+    cafe = motivation[motivation['Where do you typically drink coffee? (At a cafe)']]
+    non_cafe = motivation[~(motivation['Where do you typically drink coffee? (At a cafe)'].astype(bool))]
 
     taste_cafe = cafe[cafe['Why do you drink coffee? (It tastes good)']].shape[0]
     taste_non_cafe = non_cafe[non_cafe['Why do you drink coffee? (It tastes good)']].shape[0]
@@ -112,7 +148,107 @@ def main():
     }
     contingency = np.array(list(reasons.values()))
     chi2 = stats.chi2_contingency(contingency)
-    ## p ≈ 0.839 -> No significant relationship; taste is top reason for both groups.
+    print(contingency, chi2.pvalue)
+    ## p = 0.8500070577312021 -> No significant relationship
+    ## Taste is the top reason for the majority of both groups.
+
+    # ------------------------------------------------------------
+
+    ## Question: Before today's tasting, which of the following best described what kind of coffee you like?
+    ## Input (independent variable): Kind (Full bodied, Nutty, Fruity...)
+    ## Output (dependent variable): Cafe-going status (Yes/No)
+    kind = clean_data.dropna(subset=['Before today\'s tasting, which of the following best described what kind of coffee you like?']).copy()
+    contingency = pd.crosstab(
+        kind['Before today\'s tasting, which of the following best described what kind of coffee you like?'], 
+        kind['Where do you typically drink coffee? (At a cafe)']
+        )
+    chi2 = stats.chi2_contingency(contingency)
+    contingency.columns = ['Non-Cafe', 'Cafe']
+    num_cafe = contingency['Cafe'].sum()
+    percent_cafe = (contingency['Cafe']/num_cafe) * 100
+    contingency = contingency.loc[percent_cafe >= 5]
+    ## Note: Took out groups that represented <5% of either group
+    ## p = 0.005587658965489573 -> Statistically significant relationship.
+    ## Fruity is the most popular but there's a pretty even distribution
+
+    # ------------------------------------------------------------
+
+    ## Question: How strong do you like your coffee?
+    ## Input (independent variable): Strength (Medium, Somewhat light/strong, Very strong)
+    ## Output (dependent variable): Cafe-going status (Yes/No)
+    strength = clean_data.dropna(subset=['How strong do you like your coffee?']).copy()
+    contingency = pd.crosstab(
+        strength['How strong do you like your coffee?'], 
+        strength['Where do you typically drink coffee? (At a cafe)']
+        )
+    chi2 = stats.chi2_contingency(contingency)
+    contingency.columns = ['Non-Cafe', 'Cafe']
+    num_cafe = contingency['Cafe'].sum()
+    percent_cafe = (contingency['Cafe']/num_cafe) * 100
+    contingency = contingency.loc[percent_cafe >= 5]
+    ## Note: Took out groups that represented <5% of either group
+    ## p = 0.38104062591400245 -> Unsignificant relationship
+
+    # ------------------------------------------------------------
+
+    ## Question: What roast level of coffee do you prefer?
+    ## Input (independent variable): Roast (Dark/Light/Medium)
+    ## Output (dependent variable): Cafe-going status (Yes/No)
+    roast = clean_data.dropna(subset=['What roast level of coffee do you prefer?']).copy()
+    contingency = pd.crosstab(
+        roast['What roast level of coffee do you prefer?'], 
+        roast['Where do you typically drink coffee? (At a cafe)']
+        )
+    chi2 = stats.chi2_contingency(contingency)
+    contingency.columns = ['Non-Cafe', 'Cafe']
+    num_cafe = contingency['Cafe'].sum()
+    percent_cafe = (contingency['Cafe']/num_cafe) * 100
+    contingency = contingency.loc[percent_cafe >= 5]
+    ## Note: Took out groups that represented <5% of either group
+    ## p = 0.001334308085166413 -> significant relationship
+    ## Most preferred: Light Roast
+    ## Close second: Medium Roast
+
+    # ------------------------------------------------------------
+
+    ## Question: On the go, where do you typically purchase coffee?
+    ## Input (independent variable): On the go (National Chain, Local Cafe, Drive-Thru, Specialty Coffee Shop, Deli/supermarket)
+    ## Output (dependent variable): Cafe-going status (Yes/No)
+    on_the_go = clean_data.dropna(subset=['On the go, where do you typically purchase coffee?']).copy()
+    cafe = on_the_go[on_the_go['Where do you typically drink coffee? (At a cafe)']]
+    non_cafe = on_the_go[~(on_the_go['Where do you typically drink coffee? (At a cafe)'].astype(bool))]
+
+    chain_cafe = cafe[cafe['On the go, where do you typically purchase coffee? (National chain (e.g. Starbucks, Dunkin))']].shape[0]
+    chain_non_cafe = non_cafe[non_cafe['On the go, where do you typically purchase coffee? (National chain (e.g. Starbucks, Dunkin))']].shape[0]
+
+    local_cafe = cafe[cafe['On the go, where do you typically purchase coffee? (Local cafe)']].shape[0]
+    local_non_cafe = non_cafe[non_cafe['On the go, where do you typically purchase coffee? (Local cafe)']].shape[0]
+
+    drive_cafe = cafe[cafe['On the go, where do you typically purchase coffee? (Drive-thru)']].shape[0]
+    drive_non_cafe = non_cafe[non_cafe['On the go, where do you typically purchase coffee? (Drive-thru)']].shape[0]
+
+    specialty_cafe = cafe[cafe['On the go, where do you typically purchase coffee? (Specialty coffee shop)']].shape[0]
+    specialty_non_cafe = non_cafe[non_cafe['On the go, where do you typically purchase coffee? (Specialty coffee shop)']].shape[0]
+
+    # deli_cafe = cafe[cafe['On the go, where do you typically purchase coffee? (Deli or supermarket)']].shape[0]
+    # deli_non_cafe = non_cafe[non_cafe['On the go, where do you typically purchase coffee? (Deli or supermarket)']].shape[0]
+
+    where = {
+        "National Chain": [chain_cafe, chain_non_cafe],
+        "Local Cafe": [local_cafe, local_non_cafe],
+        "Drive-Thru": [drive_cafe, drive_non_cafe],
+        "Specialty Shop": [specialty_cafe, specialty_non_cafe]
+    }
+    contingency = np.array(list(where.values()))
+    chi2 = stats.chi2_contingency(contingency)
+    print(contingency, chi2.pvalue)
+    ## Note: took Deli/Supermarket results out of the test because it represented <5% of either group.
+    ## p = 0.00036904534186576674 -> significant relationship
+
+    # ------------------------------------------------------------
+
+    ## Variables in order of significance:
+    ## Age, Employment Status, On-the-go, Roast, Kind, Where they work
 
 if __name__ == '__main__':
     main()
