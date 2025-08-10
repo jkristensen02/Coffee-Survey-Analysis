@@ -10,15 +10,20 @@ def main():
 
     cafe = clean_data[clean_data['Where do you typically drink coffee? (At a cafe)']]
     non_cafe = clean_data[~(clean_data['Where do you typically drink coffee? (At a cafe)'].astype(bool))]
-    
-    ## What are their preferences?
 
-    ## What is your favorite coffee drink?
+    ## What is their favorite coffee drink?
+
     drink = clean_data.dropna(subset=['What is your favorite coffee drink?'])
     contingency = pd.crosstab(drink['What is your favorite coffee drink?'], drink['Where do you typically drink coffee? (At a cafe)'])
     chi2 = stats.chi2_contingency(contingency)
-    ## The relationship between the type of drink and being a cafe goer is significant: 3.54688700612294e-09
+    ## The relationship between favourite drink and being a cafe goer is significant: 3.54688700612294e-09
     contingency.columns = ['Non-Cafe', 'Cafe']
+    num_cafe = contingency['Cafe'].sum()
+    percent_cafe = (contingency['Cafe']/num_cafe) * 100
+
+    ## We should remove favourite drinks that make up less than 5% of cafe goers
+
+    contingency = contingency.loc[percent_cafe >= 5]
 
     contingency_pct = contingency.div(contingency.sum(axis=1), axis=0) * 100
     contingency_pct = contingency_pct.sort_values("Cafe", ascending=True)
