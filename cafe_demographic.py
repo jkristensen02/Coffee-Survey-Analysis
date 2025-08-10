@@ -1,7 +1,5 @@
-import re
 import numpy as np
 import pandas as pd
-import matplotlib.pyplot as plt
 from scipy import stats
 
 def main():
@@ -95,26 +93,10 @@ def main():
         "Need ritual": [ritual_cafe, ritual_non_cafe],
         "Bathroom": [bathroom_cafe, bathroom_non_cafe]
     }
+    contingency = np.array(list(reasons.values()))
+    chi2 = stats.chi2_contingency(contingency)
     ## {'Taste': [1022, 2333], 'Need caffeine': [600, 1421], 'Need ritual': [595, 1327], 'Bathroom': [144, 321]}
-    ## Taste is number one reason, next is needing caffeine
-
-    ## Well, if it's taste that's the greatest motivator for both cafe and non-cafe goers...
-    
-    ## What are their preferences?
-
-    ## What is your favorite coffee drink?
-    ## Do you usually add anything to your coffee?
-    ## What kind of dairy do you add?
-    ## Before today's tasting, which of the following best described what kind of coffee you like?
-    ## How strong do you like your coffee?
-    ## What roast level of coffee do you prefer?
-
-    ## maybe do something with ML and predicting what coffee someone might choose based on diff categories
-    ## Are Latte lovers more likely cafe goers (anova)
-
-    ## what price should a cafe offer their coffee to draw in more price-sensitive consumers
-
-
+    ## 94% of coffee drinkers said taste is number one reason! But the relationship between reason and cafe goer is insignificant: 0.8393802106640711
 
 
 if __name__ == '__main__':
