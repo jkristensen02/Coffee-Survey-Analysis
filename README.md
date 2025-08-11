@@ -16,11 +16,14 @@ This code requires Python 3.8+ and the following libraries:
 - seaborn
 
 ## How to Run 
-To print the contingency table and chi-square test result for a specific variable, open the script and remove the ## before the print(...) statement for that variable.
+To print the contingency table and chi-square test result for a specific variable, open the script and remove the '##' before the print(contingency,chi2.pvalue) statement for that variable.
 
 Run the chi-square analysis:
+
 `python coffee_analysis.py`
+
 (Use python3 for MacOS or py for Windows/Linux)
 
 Create and save the favourite drinks graph:
+
 `python favourite_drinks.py`
