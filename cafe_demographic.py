@@ -13,6 +13,7 @@ def main():
         value['Do you feel like you’re getting good value for your money when you buy coffee at a cafe?'], 
         value['Where do you typically drink coffee? (At a cafe)']
         )
+    contingency.columns = ['Non-Cafe', 'Cafe']
     chi2 = stats.chi2_contingency(contingency)
     ## p = 1.7869474293024274e-25 -> Obviously cafe goers will feel like they're getting good value for their money when they buy at a cafe or else they wouldn't be a cafe goer.
     ## 72% of cafe goers believe they are getting good value for their money with cafe coffee
@@ -34,8 +35,32 @@ def main():
         gender['Gender'], 
         gender['Where do you typically drink coffee? (At a cafe)']
         )
+    contingency.columns = ['Non-Cafe', 'Cafe']
     chi2 = stats.chi2_contingency(contingency)
     ## p = 0.781614289613163 -> No statistically significant relationship in this sample.
+
+    # ------------------------------------------------------------
+
+    ## Question: How many cups of coffee do you typically drink per day?
+    ## Input (independent variable): Cups consumed (Less than 1, 1, 2, More than 2)
+    ## Output (dependent variable): Cafe-going status (Yes/No)
+    cups = clean_data.dropna(subset=['How many cups of coffee do you typically drink per day?']).copy()
+    cups_map = {
+        "1": "1",
+        "2": "2",
+        "3": "More than 2",
+        "4": "More than 2",
+        "Less than 1": "Less than 1",
+        "More than 4": "More than 2"
+    }
+    cups['Cups'] = cups['How many cups of coffee do you typically drink per day?'].map(cups_map)
+    contingency = pd.crosstab(
+        cups['Cups'], 
+        cups['Where do you typically drink coffee? (At a cafe)']
+        )
+    contingency.columns = ['Non-Cafe', 'Cafe']
+    chi2 = stats.chi2_contingency(contingency)
+    ## p = 9.005189405759613e-08 -> significant
 
     # ------------------------------------------------------------
 
@@ -57,6 +82,7 @@ def main():
         age['Age Group'], 
         age['Where do you typically drink coffee? (At a cafe)']
         )
+    contingency.columns = ['Non-Cafe', 'Cafe']
     chi2 = stats.chi2_contingency(contingency)
     ## p = 1.342965360761186e-22 -> Strong relationship
     ## 25–34 group is the largest cafe-going demographic.
@@ -80,6 +106,7 @@ def main():
         edu['Education Level'], 
         edu['Where do you typically drink coffee? (At a cafe)']
         )
+    contingency.columns = ['Non-Cafe', 'Cafe']
     chi2 = stats.chi2_contingency(contingency)
     ## p = 0.20604628926598748 -> Statistically insignificant relationship.
 
@@ -102,6 +129,7 @@ def main():
         emp['Employment Status'], 
         emp['Where do you typically drink coffee? (At a cafe)']
         )
+    contingency.columns = ['Non-Cafe', 'Cafe']
     chi2 = stats.chi2_contingency(contingency)
     ## p = 1.1608059446003046e-05 -> Significant relationship.
     ## 81% of non-cafe goers are employed full-time
@@ -116,6 +144,7 @@ def main():
         work['Do you work from home or in person?'],
         work['Where do you typically drink coffee? (At a cafe)']
         )
+    contingency.columns = ['Non-Cafe', 'Cafe']
     chi2 = stats.chi2_contingency(contingency)
     ## p = 0.03493691185248752 -> Significant relationship? 
 
@@ -148,7 +177,6 @@ def main():
     }
     contingency = np.array(list(reasons.values()))
     chi2 = stats.chi2_contingency(contingency)
-    print(contingency, chi2.pvalue)
     ## p = 0.8500070577312021 -> No significant relationship
     ## Taste is the top reason for the majority of both groups.
 
@@ -162,14 +190,13 @@ def main():
         kind['Before today\'s tasting, which of the following best described what kind of coffee you like?'], 
         kind['Where do you typically drink coffee? (At a cafe)']
         )
-    chi2 = stats.chi2_contingency(contingency)
     contingency.columns = ['Non-Cafe', 'Cafe']
     num_cafe = contingency['Cafe'].sum()
     percent_cafe = (contingency['Cafe']/num_cafe) * 100
     contingency = contingency.loc[percent_cafe >= 5]
+    chi2 = stats.chi2_contingency(contingency)
     ## Note: Took out groups that represented <5% of either group
-    ## p = 0.005587658965489573 -> Statistically significant relationship.
-    ## Fruity is the most popular but there's a pretty even distribution
+    ## p = 0.06140112511852657 -> insignificant relationship.
 
     # ------------------------------------------------------------
 
@@ -181,13 +208,13 @@ def main():
         strength['How strong do you like your coffee?'], 
         strength['Where do you typically drink coffee? (At a cafe)']
         )
-    chi2 = stats.chi2_contingency(contingency)
     contingency.columns = ['Non-Cafe', 'Cafe']
     num_cafe = contingency['Cafe'].sum()
     percent_cafe = (contingency['Cafe']/num_cafe) * 100
     contingency = contingency.loc[percent_cafe >= 5]
+    chi2 = stats.chi2_contingency(contingency)
     ## Note: Took out groups that represented <5% of either group
-    ## p = 0.38104062591400245 -> Unsignificant relationship
+    ## p = 0.28429033689792704 -> Unsignificant relationship
 
     # ------------------------------------------------------------
 
@@ -199,13 +226,13 @@ def main():
         roast['What roast level of coffee do you prefer?'], 
         roast['Where do you typically drink coffee? (At a cafe)']
         )
-    chi2 = stats.chi2_contingency(contingency)
     contingency.columns = ['Non-Cafe', 'Cafe']
     num_cafe = contingency['Cafe'].sum()
     percent_cafe = (contingency['Cafe']/num_cafe) * 100
     contingency = contingency.loc[percent_cafe >= 5]
+    chi2 = stats.chi2_contingency(contingency)
     ## Note: Took out groups that represented <5% of either group
-    ## p = 0.001334308085166413 -> significant relationship
+    ## p = 0.000813235238211146 -> significant relationship
     ## Most preferred: Light Roast
     ## Close second: Medium Roast
 
@@ -241,14 +268,84 @@ def main():
     }
     contingency = np.array(list(where.values()))
     chi2 = stats.chi2_contingency(contingency)
-    print(contingency, chi2.pvalue)
     ## Note: took Deli/Supermarket results out of the test because it represented <5% of either group.
     ## p = 0.00036904534186576674 -> significant relationship
 
     # ------------------------------------------------------------
 
+    ## Question: What is the most you'd ever be willing to pay for a cup of coffee?
+    ## Input (independent variable): Max spend ($4-$6, $6-$8, $8-$10, $10-$15, $15-$20, More than $20)
+    ## Output (dependent variable): Cafe-going status (Yes/No)
+    price = clean_data.dropna(subset=['What is the most you\'d ever be willing to pay for a cup of coffee?']).copy()
+    contingency = pd.crosstab(
+        price['What is the most you\'d ever be willing to pay for a cup of coffee?'], 
+        price['Where do you typically drink coffee? (At a cafe)']
+        )
+    contingency.columns = ['Non-Cafe', 'Cafe']
+    num_cafe = contingency['Cafe'].sum()
+    percent_cafe = (contingency['Cafe']/num_cafe) * 100
+    contingency = contingency.loc[percent_cafe >= 5]
+    chi2 = stats.chi2_contingency(contingency)
+    ## p = 0.0008013523901962549 -> significant relationship
+    ## To optimize profits, let's calculate the revenue with taking the average price of each group and multiply it by how many people would be willing to pay that price
+    category_sums = contingency['Non-Cafe'] + contingency['Cafe']
+    category_sums['$4-$6'] = category_sums['$4-$6'] + category_sums['$6-$8'] + category_sums['$8-$10'] + category_sums['$10-$15'] + category_sums['$15-$20'] + category_sums['More than $20']
+    category_sums['$6-$8'] = category_sums['$6-$8'] + category_sums['$8-$10'] + category_sums['$10-$15'] + category_sums['$15-$20'] + category_sums['More than $20']
+    category_sums['$8-$10'] = category_sums['$8-$10'] + category_sums['$10-$15'] + category_sums['$15-$20'] + category_sums['More than $20']
+    category_sums['$10-$15'] = category_sums['$10-$15'] + category_sums['$15-$20'] + category_sums['More than $20']
+    category_sums['$15-$20'] = category_sums['$15-$20'] + category_sums['More than $20']
+    avgs = np.array([12.5,17.5,5,7,9,22])
+    ## print(category_sums * avgs)
+    ## Pricing coffee at just $9 can optimize revenue... however, that's just what people say. 
+    ## Do their actions really match their willingness?
+
+    # ------------------------------------------------------------
+
+    ## Question: What is the most you've ever paid for a cup of coffee?
+    ## Input (independent variable): Most Spent ($4-$6, $6-$8, $8-$10, $10-$15, $15-$20, More than $20)
+    ## Output (dependent variable): Cafe-going status (Yes/No)
+    price = clean_data.dropna(subset=['What is the most you\'ve ever paid for a cup of coffee?']).copy()
+    contingency = pd.crosstab(
+        price['What is the most you\'ve ever paid for a cup of coffee?'], 
+        price['Where do you typically drink coffee? (At a cafe)']
+        )
+    contingency.columns = ['Non-Cafe', 'Cafe']
+    num_cafe = contingency['Cafe'].sum()
+    percent_cafe = (contingency['Cafe']/num_cafe) * 100
+    contingency = contingency.loc[percent_cafe >= 5]
+    chi2 = stats.chi2_contingency(contingency)
+    ## p = 2.73839764279625e-07 -> significant relationship
+    ## most cafe goers are willing to and have paid on the higer range whereas the non-cafe goers lie more within the middle range.
+    ## Let's add up how many people would actually pay $9:
+
+    category_sums = contingency['Non-Cafe'] + contingency['Cafe']
+    category_sums['$4-$6'] = category_sums['$4-$6'] + category_sums['$6-$8'] + category_sums['$8-$10'] + category_sums['$10-$15'] + category_sums['$15-$20'] + category_sums['More than $20']
+    category_sums['$6-$8'] = category_sums['$6-$8'] + category_sums['$8-$10'] + category_sums['$10-$15'] + category_sums['$15-$20'] + category_sums['More than $20']
+    category_sums['$8-$10'] = category_sums['$8-$10'] + category_sums['$10-$15'] + category_sums['$15-$20'] + category_sums['More than $20']
+    category_sums['$10-$15'] = category_sums['$10-$15'] + category_sums['$15-$20'] + category_sums['More than $20']
+    category_sums['$15-$20'] = category_sums['$15-$20'] + category_sums['More than $20']
+    ## print(category_sums * avgs)
+    ## Only ~58.59% of these consumers have paid for a $9 coffee.
+    ## Although people are willing to pay $8-$10, in reality, pricing a coffee between $6-$8 would produce more revenue based on past consumer tendancies 
+
+    # ------------------------------------------------------------
+
+    ## Question: In total, much money do you typically spend on coffee in a month?
+    ## Input (independent variable): Monthly spend (<$20, $20-$40, $40-$60, $60-$80, $80-$100, >$100)
+    ## Output (dependent variable): Cafe-going status (Yes/No)
+    price = clean_data.dropna(subset=['In total, much money do you typically spend on coffee in a month?']).copy()
+    contingency = pd.crosstab(
+        price['In total, much money do you typically spend on coffee in a month?'], 
+        price['Where do you typically drink coffee? (At a cafe)']
+        )
+    contingency.columns = ['Non-Cafe', 'Cafe']
+    chi2 = stats.chi2_contingency(contingency)
+    ## p = 2.9791336505558776e-05 -> significant relationship
+    
+    # ------------------------------------------------------------
+
     ## Variables in order of significance:
-    ## Age, Employment Status, On-the-go, Roast, Kind, Where they work
+    ## Age, Cups, Most spent, Employment status, Monthly spend, On-the-go, Price limit, Roast, Where they work
 
 if __name__ == '__main__':
     main()
