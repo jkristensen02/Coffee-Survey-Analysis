@@ -347,5 +347,6 @@ def main():
     ## Variables in order of significance:
     ## Age, Cups, Most spent, Employment status, Monthly spend, On-the-go, Price limit, Roast, Where they work
 
+
 if __name__ == '__main__':
     main()
