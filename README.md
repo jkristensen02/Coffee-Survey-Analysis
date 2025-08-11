@@ -22,7 +22,7 @@ Run the chi-square analysis:
 
 `python coffee_analysis.py`
 
-(Use python3 for MacOS or py for Windows/Linux)
+(Use python3 for macOS/Linux or py for Windows)
 
 Create and save the favourite drinks graph:
 
