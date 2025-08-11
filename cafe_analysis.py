@@ -3,7 +3,7 @@ import pandas as pd
 from scipy import stats
 
 def main():
-    clean_data = pd.read_csv('with_bools.csv')
+    clean_data = pd.read_csv('cleaner_coffee.csv')
 
     ## Question: Do you feel like you’re getting good value for your money when you buy coffee at a cafe?
     ## Input (independent variable): Good Value (Yes/No)
@@ -15,6 +15,7 @@ def main():
         )
     contingency.columns = ['Non-Cafe', 'Cafe']
     chi2 = stats.chi2_contingency(contingency)
+    ## print(contingency, chi2.pvalue)
     ## p = 1.7869474293024274e-25 -> Obviously cafe goers will feel like they're getting good value for their money when they buy at a cafe or else they wouldn't be a cafe goer.
     ## 72% of cafe goers believe they are getting good value for their money with cafe coffee
     ## But here's where it gets interesting, 53% of non-cafe goers also believe they are getting good value for their money with cafe coffee
@@ -37,6 +38,7 @@ def main():
         )
     contingency.columns = ['Non-Cafe', 'Cafe']
     chi2 = stats.chi2_contingency(contingency)
+    ## print(contingency, chi2.pvalue)
     ## p = 0.781614289613163 -> No statistically significant relationship in this sample.
 
     # ------------------------------------------------------------
@@ -60,6 +62,7 @@ def main():
         )
     contingency.columns = ['Non-Cafe', 'Cafe']
     chi2 = stats.chi2_contingency(contingency)
+    ## print(contingency, chi2.pvalue)
     ## p = 9.005189405759613e-08 -> significant
 
     # ------------------------------------------------------------
@@ -84,6 +87,7 @@ def main():
         )
     contingency.columns = ['Non-Cafe', 'Cafe']
     chi2 = stats.chi2_contingency(contingency)
+    ## print(contingency, chi2.pvalue)
     ## p = 1.342965360761186e-22 -> Strong relationship
     ## 25–34 group is the largest cafe-going demographic.
 
@@ -108,6 +112,7 @@ def main():
         )
     contingency.columns = ['Non-Cafe', 'Cafe']
     chi2 = stats.chi2_contingency(contingency)
+    ## print(contingency, chi2.pvalue)
     ## p = 0.20604628926598748 -> Statistically insignificant relationship.
 
     # ------------------------------------------------------------
@@ -131,6 +136,7 @@ def main():
         )
     contingency.columns = ['Non-Cafe', 'Cafe']
     chi2 = stats.chi2_contingency(contingency)
+    ## print(contingency, chi2.pvalue)
     ## p = 1.1608059446003046e-05 -> Significant relationship.
     ## 81% of non-cafe goers are employed full-time
 
@@ -146,6 +152,7 @@ def main():
         )
     contingency.columns = ['Non-Cafe', 'Cafe']
     chi2 = stats.chi2_contingency(contingency)
+    ## print(contingency, chi2.pvalue)
     ## p = 0.03493691185248752 -> Significant relationship? 
 
     # ------------------------------------------------------------
@@ -177,6 +184,7 @@ def main():
     }
     contingency = np.array(list(reasons.values()))
     chi2 = stats.chi2_contingency(contingency)
+    ## print(contingency, chi2.pvalue)
     ## p = 0.8500070577312021 -> No significant relationship
     ## Taste is the top reason for the majority of both groups.
 
@@ -195,6 +203,7 @@ def main():
     percent_cafe = (contingency['Cafe']/num_cafe) * 100
     contingency = contingency.loc[percent_cafe >= 5]
     chi2 = stats.chi2_contingency(contingency)
+    ## print(contingency, chi2.pvalue)
     ## Note: Took out groups that represented <5% of either group
     ## p = 0.06140112511852657 -> insignificant relationship.
 
@@ -212,7 +221,8 @@ def main():
     num_cafe = contingency['Cafe'].sum()
     percent_cafe = (contingency['Cafe']/num_cafe) * 100
     contingency = contingency.loc[percent_cafe >= 5]
-    chi2 = stats.chi2_contingency(contingency)
+    chi2 = stats.chi2_contingency(contingency) 
+    ## print(contingency, chi2.pvalue)
     ## Note: Took out groups that represented <5% of either group
     ## p = 0.28429033689792704 -> Unsignificant relationship
 
@@ -231,6 +241,7 @@ def main():
     percent_cafe = (contingency['Cafe']/num_cafe) * 100
     contingency = contingency.loc[percent_cafe >= 5]
     chi2 = stats.chi2_contingency(contingency)
+    ## print(contingency, chi2.pvalue)
     ## Note: Took out groups that represented <5% of either group
     ## p = 0.000813235238211146 -> significant relationship
     ## Most preferred: Light Roast
@@ -241,7 +252,7 @@ def main():
     ## Question: On the go, where do you typically purchase coffee?
     ## Input (independent variable): On the go (National Chain, Local Cafe, Drive-Thru, Specialty Coffee Shop, Deli/supermarket)
     ## Output (dependent variable): Cafe-going status (Yes/No)
-    on_the_go = clean_data.dropna(subset=['On the go, where do you typically purchase coffee?']).copy()
+    on_the_go = clean_data.dropna(subset=['On the go, where do you typically purchase coffee? (Local cafe)']).copy()
     cafe = on_the_go[on_the_go['Where do you typically drink coffee? (At a cafe)']]
     non_cafe = on_the_go[~(on_the_go['Where do you typically drink coffee? (At a cafe)'].astype(bool))]
 
@@ -268,9 +279,28 @@ def main():
     }
     contingency = np.array(list(where.values()))
     chi2 = stats.chi2_contingency(contingency)
+    ## print(contingency, chi2.pvalue)
     ## Note: took Deli/Supermarket results out of the test because it represented <5% of either group.
     ## p = 0.00036904534186576674 -> significant relationship
 
+    # ------------------------------------------------------------
+
+    ## Question: What's your favourite coffee drink?
+    ## Input (independent variable): Favourite Drinks (Latte, Drip-coffee..)
+    ## Output (dependent variable): Cafe-going status (Yes/No)
+    drink = clean_data.dropna(subset=['What is your favorite coffee drink?'])
+    contingency = pd.crosstab(drink['What is your favorite coffee drink?'], drink['Where do you typically drink coffee? (At a cafe)'])
+    
+    ## We should remove favourite drinks that make up less than 5% of cafe goers
+    contingency.columns = ['Non-Cafe', 'Cafe']
+    num_cafe = contingency['Cafe'].sum()
+    percent_cafe = (contingency['Cafe']/num_cafe) * 100
+    contingency = contingency.loc[percent_cafe >= 5]
+
+    chi2 = stats.chi2_contingency(contingency)
+    ## print(contingency, chi2.pvalue)
+    ## The relationship between favourite drink and being a cafe goer is significant: 1.3468600393705724e-10
+    
     # ------------------------------------------------------------
 
     ## Question: What is the most you'd ever be willing to pay for a cup of coffee?
@@ -286,6 +316,7 @@ def main():
     percent_cafe = (contingency['Cafe']/num_cafe) * 100
     contingency = contingency.loc[percent_cafe >= 5]
     chi2 = stats.chi2_contingency(contingency)
+    ## print(contingency, chi2.pvalue)
     ## p = 0.0008013523901962549 -> significant relationship
     ## To optimize profits, let's calculate the revenue with taking the average price of each group and multiply it by how many people would be willing to pay that price
     category_sums = contingency['Non-Cafe'] + contingency['Cafe']
@@ -314,6 +345,7 @@ def main():
     percent_cafe = (contingency['Cafe']/num_cafe) * 100
     contingency = contingency.loc[percent_cafe >= 5]
     chi2 = stats.chi2_contingency(contingency)
+    ## print(contingency, chi2.pvalue)
     ## p = 2.73839764279625e-07 -> significant relationship
     ## most cafe goers are willing to and have paid on the higer range whereas the non-cafe goers lie more within the middle range.
     ## Let's add up how many people would actually pay $9:
@@ -340,12 +372,13 @@ def main():
         )
     contingency.columns = ['Non-Cafe', 'Cafe']
     chi2 = stats.chi2_contingency(contingency)
+    ## print(contingency, chi2.pvalue)
     ## p = 2.9791336505558776e-05 -> significant relationship
     
     # ------------------------------------------------------------
 
-    ## Variables in order of significance:
-    ## Age, Cups, Most spent, Employment status, Monthly spend, On-the-go, Price limit, Roast, Where they work
+    ## Variables in Descending order of significance :
+    ## Age, Favourite drink, Cups, Most spent, Employment status, Monthly spend, On-the-go, Price limit, Roast, Where they work
 
 
 if __name__ == '__main__':

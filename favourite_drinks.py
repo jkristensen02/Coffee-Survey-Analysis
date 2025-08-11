@@ -6,7 +6,7 @@ seaborn.set_style(style="white")
 
 def main():
     ## Well, if it's taste that's the greatest motivator for both cafe and non-cafe goers...
-    clean_data = pd.read_csv('with_bools.csv')
+    clean_data = pd.read_csv('cleaner_coffee.csv')
 
     clean_data = clean_data[~((clean_data['Where do you typically drink coffee? (At a cafe)'] == False)&(clean_data['Do you feel like you’re getting good value for your money when you buy coffee at a cafe?'] == 'No'))]
 
@@ -20,9 +20,6 @@ def main():
     num_cafe = contingency['Cafe'].sum()
     percent_cafe = (contingency['Cafe']/num_cafe) * 100
     contingency = contingency.loc[percent_cafe >= 5]
-
-    chi2 = stats.chi2_contingency(contingency)
-    ## The relationship between favourite drink and being a cafe goer is significant: 1.3468600393705724e-10
     
     contingency_pct = contingency.div(contingency.sum(axis=1), axis=0) * 100
     contingency_pct = contingency_pct.sort_values("Cafe", ascending=True)
