@@ -1,7 +1,7 @@
 import pandas as pd
 
 def main():
-    data = pd.read_csv('coffee.csv')
+    data = pd.read_csv('coffee.csv', na_values="", keep_default_na=False)
     clean_data = data.dropna(subset=['Where do you typically drink coffee?'])
 
     df = clean_data[
@@ -29,7 +29,8 @@ def main():
             'Do you feel like you’re getting good value for your money when you buy coffee at a cafe?',
             'Gender',
             'Education Level',
-            'Employment Status'
+            'Employment Status',
+            'Number of Children'
         ]
     ]
     df = df[df.notna().sum(axis=1) > 1]

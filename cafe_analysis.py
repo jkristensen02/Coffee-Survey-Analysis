@@ -3,7 +3,7 @@ import pandas as pd
 from scipy import stats
 
 def main():
-    clean_data = pd.read_csv('cleaner_coffee.csv')
+    clean_data = pd.read_csv('cleaner_coffee.csv', na_values="", keep_default_na=False)
 
     ## Question: Do you feel like you’re getting good value for your money when you buy coffee at a cafe?
     ## Input (independent variable): Good Value (Yes/No)
@@ -374,11 +374,51 @@ def main():
     chi2 = stats.chi2_contingency(contingency)
     ## print(contingency, chi2.pvalue)
     ## p = 2.9791336505558776e-05 -> significant relationship
+
+    # ------------------------------------------------------------
+
+    ## Question: Do they have Children?
+    ## Input (independent variable): Family status (1,2,)
+    ## Output (dependent variable): Cafe-going status (Yes/No)
+    num_children = clean_data.dropna(subset=['Number of Children']).copy()
+    kids_map = {
+        "1": "Has kids",
+        "2": "Has kids",
+        "3": "Has kids",
+        "More than 3": "Has kids",
+        "None": "Doesn't have kids"
+    }
+    num_children['Number of Children'] = num_children['Number of Children'].map(kids_map)
+    contingency = pd.crosstab(
+        num_children['Number of Children'], 
+        num_children['Where do you typically drink coffee? (At a cafe)']
+        )
+    contingency.columns = ['Non-Cafe', 'Cafe']
+    chi2 = stats.chi2_contingency(contingency)
+    ## print(contingency, chi2.pvalue)
+    ## p = 3.2528381195524767e-12 -> significant relationship
+
+    # ------------------------------------------------------------
+
+    ## Question: How many kids do they have?
+    ## Input (independent variable): Number of Children (1,2..)
+    ## Output (dependent variable): Cafe-going status (Yes/No)
+    num_children = clean_data.dropna(subset=['Number of Children']).copy()
+    num_children = num_children[num_children['Number of Children'] != 'None']
+    contingency = pd.crosstab(
+        num_children['Number of Children'], 
+        num_children['Where do you typically drink coffee? (At a cafe)']
+        )
+    contingency.columns = ['Non-Cafe', 'Cafe']
+    chi2 = stats.chi2_contingency(contingency)
+    print(contingency, chi2.pvalue)
+    ## p = 0.6566411019435237 -> insignificant relationship
     
     # ------------------------------------------------------------
 
     ## Variables in Descending order of significance :
-    ## Age, Favourite drink, Cups, Most spent, Employment status, Monthly spend, On-the-go, Price limit, Roast, Where they work
+    ## Age, Do they have children, Favourite drink, Cups, Most spent, 
+    ## Employment status, Monthly spend, On-the-go, Price limit, Roast, Where they work
 
 
 if __name__ == '__main__':
