@@ -89,7 +89,8 @@ def main():
     chi2 = stats.chi2_contingency(contingency)
     ## print(contingency, chi2.pvalue)
     ## p = 1.342965360761186e-22 -> Strong relationship
-    ## 25–34 group is the largest cafe-going demographic.
+    ## 25–34 group is the largest cafe-going demographic in the survey
+    ## Under 25 group had more cafe-goers than non-cafe goers
 
     # ------------------------------------------------------------
 
@@ -327,7 +328,7 @@ def main():
     category_sums['$15-$20'] = category_sums['$15-$20'] + category_sums['More than $20']
     avgs = np.array([12.5,17.5,5,7,9,22])
     ## print(category_sums * avgs)
-    ## Pricing coffee at just $9 can optimize revenue... however, that's just what people say. 
+    ## Pricing coffee at just $9 can optimize revenue according to this survey... however, that's just what people say. 
     ## Do their actions really match their willingness?
 
     # ------------------------------------------------------------
@@ -359,6 +360,19 @@ def main():
     ## print(category_sums * avgs)
     ## Only ~58.59% of these consumers have paid for a $9 coffee.
     ## Although people are willing to pay $8-$10, in reality, pricing a coffee between $6-$8 would produce more revenue based on past consumer tendancies 
+
+    # ------------------------------------------------------------
+
+    ## Question: How many of the people who answered that they were willing to pay more than $20 have actually paid that much
+    price = clean_data.dropna(subset=['What is the most you\'d ever be willing to pay for a cup of coffee?']).copy()
+    price = price[price['What is the most you\'d ever be willing to pay for a cup of coffee?'] == 'More than $20']
+    contingency = pd.crosstab(
+        price['What is the most you\'ve ever paid for a cup of coffee?'], 
+        price['Where do you typically drink coffee? (At a cafe)']
+        )  
+    contingency.columns = ['Non-Cafe', 'Cafe']
+    ## print(((contingency['Cafe']['More than $20'] + contingency['Non-Cafe']['More than $20']) / price.shape[0])*100)
+    ## 19.85% of people who stated they were willing to pay more than $20 have actually paid that much for a cup of coffee in the past.
 
     # ------------------------------------------------------------
 
@@ -411,7 +425,7 @@ def main():
         )
     contingency.columns = ['Non-Cafe', 'Cafe']
     chi2 = stats.chi2_contingency(contingency)
-    print(contingency, chi2.pvalue)
+    ## print(contingency, chi2.pvalue)
     ## p = 0.6566411019435237 -> insignificant relationship
     
     # ------------------------------------------------------------

@@ -11,14 +11,24 @@ def main():
 
     ## What is their favorite coffee drink?
 
-    drink = clean_data.dropna(subset=['What is your favorite coffee drink?'])
-    contingency = pd.crosstab(drink['What is your favorite coffee drink?'], drink['Where do you typically drink coffee? (At a cafe)'])
-    
+    age_map = {
+        "<18 years old": "25>",
+        "18-24 years old": "25>",
+        "25-34 years old": "25-34",
+        "35-44 years old": "35-44",
+        "45-54 years old": "45≤",
+        "55-64 years old": "45≤",
+        ">65 years old": "45≤"
+    }
+    age = clean_data.dropna(subset=['What is your age?']).copy()
+    age['Age Group'] = age['What is your age?'].map(age_map)
+
+    contingency = pd.crosstab(
+        age['Age Group'], 
+        age['Where do you typically drink coffee? (At a cafe)']
+    )
     ## We should remove favourite drinks that make up less than 5% of cafe goers
     contingency.columns = ['Non-Cafe', 'Cafe']
-    num_cafe = contingency['Cafe'].sum()
-    percent_cafe = (contingency['Cafe']/num_cafe) * 100
-    contingency = contingency.loc[percent_cafe >= 5]
     
     contingency_pct = contingency.div(contingency.sum(axis=1), axis=0) * 100
     contingency_pct = contingency_pct.sort_values("Cafe", ascending=True)
@@ -35,8 +45,8 @@ def main():
     ax.set_xlabel("")
     ax.set_xlim(0, 100)        
     ax.set_xticks([])
-    ax.set_ylabel('')
-    ax.set_title("Favorite Coffee Drinks: Cafe-Goers vs Non-Cafe-Goers")
+    ax.set_ylabel('Years of Age')
+    ax.set_title("Age Groups: Cafe-Goers vs Non-Cafe-Goers")
 
     ax.legend(
         title="Where coffee is usually consumed",
@@ -57,7 +67,7 @@ def main():
                 color='white', fontsize=9, fontweight='bold'
             )
 
-    plt.savefig("favourite_drinks.png", dpi=300, bbox_inches='tight')
+    plt.savefig("age_vs_lifestyle.png", dpi=300, bbox_inches='tight')
 
 
 if __name__ == '__main__':
