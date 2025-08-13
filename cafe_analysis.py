@@ -31,12 +31,14 @@ def main():
     ## Input (independent variable): Gender (Male/Female)
     ## Output (dependent variable): Cafe-going status (Yes/No)
     gender = clean_data.dropna(subset=['Gender']).copy()
-    gender = gender[(gender['Gender'] == 'Female') | (gender['Gender'] == 'Male')]
     contingency = pd.crosstab(
         gender['Gender'], 
         gender['Where do you typically drink coffee? (At a cafe)']
         )
     contingency.columns = ['Non-Cafe', 'Cafe']
+    num_cafe = contingency['Cafe'].sum()
+    percent_cafe = (contingency['Cafe']/num_cafe) * 100
+    contingency = contingency.loc[percent_cafe >= 5]
     chi2 = stats.chi2_contingency(contingency)
     ## print(contingency, chi2.pvalue)
     ## p = 0.781614289613163 -> No statistically significant relationship in this sample.
