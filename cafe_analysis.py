@@ -156,7 +156,7 @@ def main():
     contingency.columns = ['Non-Cafe', 'Cafe']
     chi2 = stats.chi2_contingency(contingency)
     ## print(contingency, chi2.pvalue)
-    ## p = 0.03493691185248752 -> Significant relationship? 
+    ## p = 0.03493691185248752 -> insignificant relationship (>0.01)
 
     # ------------------------------------------------------------
 
@@ -394,7 +394,7 @@ def main():
     # ------------------------------------------------------------
 
     ## Question: Do they have Children?
-    ## Input (independent variable): Family status (1,2,)
+    ## Input (independent variable): Family status (Yes, No)
     ## Output (dependent variable): Cafe-going status (Yes/No)
     num_children = clean_data.dropna(subset=['Number of Children']).copy()
     kids_map = {
@@ -413,6 +413,21 @@ def main():
     chi2 = stats.chi2_contingency(contingency)
     ## print(contingency, chi2.pvalue)
     ## p = 3.2528381195524767e-12 -> significant relationship
+
+    # ------------------------------------------------------------
+
+    ## Question: How old are these parents?
+    num_children = num_children.dropna(subset=['What is your age?'])
+    contingency = pd.crosstab(
+        num_children['What is your age?'], 
+        num_children['Number of Children']
+        )
+    num_kids = contingency['Has kids'].sum()
+    percent_cafe = (contingency['Has kids']/num_kids) * 100
+    contingency = contingency.loc[percent_cafe >= 5]
+    chi2 = stats.chi2_contingency(contingency)
+    ## print(contingency, chi2.pvalue)
+    ## p = 2.17748029519235e-71 (obviously)
 
     # ------------------------------------------------------------
 
